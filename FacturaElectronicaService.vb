@@ -11201,7 +11201,10 @@ SELECT @nuevo;"
 
             Dim indicadorMonto As String = If(IsDBNull(facturaReader("IndicadorMontoGravado")), "", facturaReader("IndicadorMontoGravado").ToString())
 
-            If Not String.IsNullOrEmpty(indicadorMonto) AndAlso indicadorMonto <> "0" Then
+            ' Con monto gravado el indicador es obligatorio aunque valga 0 (linea sin ITBIS incluido);
+            ' si falta, la DGII rechaza con [176]. En una nota toda exenta no se manda.
+            Dim tieneGravado As Boolean = Convert.ToDecimal(facturaReader("TotalGrabado1")) > 0 OrElse Convert.ToDecimal(facturaReader("TotalGrabado2")) > 0
+            If Not String.IsNullOrEmpty(indicadorMonto) AndAlso (indicadorMonto <> "0" OrElse tieneGravado) Then
                 Helper.AddElement(xmlDoc, idDocNode, "IndicadorMontoGravado", indicadorMonto)
             End If
             'AddOptionalElement(xmlDoc, idDocNode, "IndicadorMontoGravado", facturaReader("IndicadorMontoGravado"))
